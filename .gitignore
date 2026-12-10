@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+# Node
+node_modules/
+frontend/dist/
+# Never commit user data, recordings, or secrets
+data/
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.opus
+*.webm
+!frontend/public/demo/*.mp3
+.env
+.env.*
+!.env.example
+*.f32
+.DS_Store
