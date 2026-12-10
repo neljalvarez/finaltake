@@ -19,7 +19,7 @@ from . import audio, storage, vad
 from .config import settings
 from .engine import detect as detect_mod
 from .engine import script as script_mod
-from .transcribe import (Cancelled, TranscriptionError, Transcript, choose_engine, finalize,
+from .transcribe import (Cancelled, TranscriptionError, Transcript, choose_engine, finalize, pocketsphinx_available,
                          transcribe_pocketsphinx, transcribe_whisper)
 
 log = logging.getLogger("finaltake.pipeline")
@@ -151,8 +151,20 @@ def run(d: Path, rep: JobReporter, ev: threading.Event) -> None:
     # 3. Transcribing recording
     eng = choose_engine()
     rep.stage("transcribe", 0.0)
+    tr = None
     if eng == "faster-whisper":
-        tr = transcribe_whisper(d / "asr16k.wav", info["duration"], rep.progress, ev)
+        try:
+            tr = transcribe_whisper(d / "asr16k.wav", info["duration"], rep.progress, ev)
+        except Cancelled:
+            raise
+        except Exception as e:  # noqa: BLE001
+            # e.g. the model can't be downloaded on first run (offline). In auto mode, fall back honestly.
+            if settings.engine != "auto" or not pocketsphinx_available():
+                raise TranscriptionError(f"Whisper could not run: {e}") from e
+            log.warning("faster-whisper failed (%s); falling back to pocketsphinx", e)
+            rep.progress(0.0)
+            tr = transcribe_pocketsphinx(x, regions, rep.progress, ev)
+            tr.notes.insert(0, f"Whisper couldn't be loaded ({type(e).__name__}), so the basic offline recognizer was used.")
     else:
         tr = transcribe_pocketsphinx(x, regions, rep.progress, ev)
     tr = finalize(tr)

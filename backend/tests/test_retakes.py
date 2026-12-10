@@ -163,3 +163,12 @@ def test_false_positive_rate_on_clean_narration():
         fp_rate = removed / len(words)
         print(f"false-positive word rate at {sens}: {fp_rate:.2%} ({removed}/{len(words)})")
         assert removed == 0, f"removed valid narration at {sens}: {r['edits']}"
+
+
+def test_regression_reworded_take_after_explicit_cue():
+    # Found while building the landing-page demo: a small rewording ("per" -> "every") after
+    # "let me say that again" must not block the retake.
+    raw = ("It adds numbers billions of times per sec— <0.5> It adds numbers billions of times per second. "
+           "Wait, let me say that again. <1.1> It adds numbers billions of times every second.")
+    out, _ = auto_removed(make_words(raw))
+    assert out == "It adds numbers billions of times every second."

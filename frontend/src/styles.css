@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@import "@fontsource-variable/schibsted-grotesk";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --sunken: #eef0f3;
+  --ink: #14161b;
+  --ink-2: #474c56;
+  --muted: #6b7180;
+  --line: #e1e4e9;
+  --line-strong: #cdd2d9;
+  --accent: #12876a;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3f3ee;
+  --cut: #d6453d;
+  --cut-soft: #fbe9e7;
+  --review: #a86f05;
+  --review-soft: #fdf1d6;
+  --wave: #b9c0ca;
+  --wave-played: #14161b;
+  color-scheme: light;
+}
+.dark {
+  --bg: #111317;
+  --surface: #191c21;
+  --sunken: #0c0e11;
+  --ink: #eceef2;
+  --ink-2: #c3c8d1;
+  --muted: #8d94a1;
+  --line: #2a2e36;
+  --line-strong: #3a3f49;
+  --accent: #3ccb9f;
+  --accent-ink: #0b2a20;
+  --accent-soft: #15372d;
+  --cut: #ff7a6e;
+  --cut-soft: #3a1d1b;
+  --review: #f2b84b;
+  --review-soft: #3a2e14;
+  --wave: #4a505b;
+  --wave-played: #eceef2;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-cut: var(--cut);
+  --color-cut-soft: var(--cut-soft);
+  --color-review: var(--review);
+  --color-review-soft: var(--review-soft);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* transcript word states */
+.w {
+  border-radius: 3px;
+  padding: 1px 1px;
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+.w:hover {
+  background: var(--sunken);
+}
+.w.sel {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.w.now {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.w.cut {
+  color: var(--cut);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.w.filler {
+  color: var(--muted);
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+.w.manual {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.w.review {
+  background: var(--review-soft);
+  color: var(--ink);
+}
+.w.review.sel {
+  background: color-mix(in srgb, var(--review) 35%, transparent);
+}
+.w.focus {
+  outline: 1.5px solid var(--ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

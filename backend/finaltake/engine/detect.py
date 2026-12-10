@@ -43,7 +43,8 @@ STOPWORDS = {
     "our", "their", "his", "her", "you", "we", "they", "i", "he", "she", "me", "us", "them", "do", "does",
     "did", "have", "has", "had", "will", "would", "can", "could", "just", "very", "really", "then", "there",
     "here", "now", "also", "too", "all", "some", "any", "what", "which", "who", "how", "when", "where", "if",
-    "not", "no", "up", "out", "about", "into", "like", "well", "okay", "ok", "right", "one",
+    "not", "no", "up", "out", "about", "into", "like", "well", "okay", "ok", "right", "one", "per", "every",
+    "each", "than", "more", "most", "much", "many", "only", "even", "still", "yet", "should", "may", "might",
 }
 
 STRONG_CUE_PATTERNS = [
@@ -334,7 +335,10 @@ def detect(words, punctuated: bool, unit_map: list[dict] | None = None) -> dict:
             signals.append("final attempt was cut off")
         unmatched = [A[x] for x in range(la) if not (m.mask >> x) & 1 and not (x == la - 1 and m.trunc)]
         unmatched_content = [t for t in unmatched if t not in STOPWORDS]
-        if unmatched_content and not short_b:
+        strong_cue = bool(cue and cue["strength"] == "strong")
+        if unmatched_content and strong_cue and len(unmatched_content) <= max(1, la // 4):
+            signals.append("reworded after the correction")
+        elif unmatched_content and not short_b:
             # The earlier attempt says something the later one does not: likely a different idea.
             conf -= 0.4 if (a_terminal and not a_trunc) else 0.15
             signals.append("the two versions say different things")
@@ -356,6 +360,8 @@ def detect(words, punctuated: bool, unit_map: list[dict] | None = None) -> dict:
             else:
                 conf -= 0.4
                 signals.append("attempts match different script lines")
+        if not punctuated:
+            conf -= 0.08  # sentence boundaries are guessed from pauses, so be more cautious
         conf = max(0.0, min(0.99, conf))
         if conf < 0.42:
             return None
